@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitManager - Panel de pruebas</title>
+</head>
+<body>
+    <h1>FitManager - Pruebas API</h1>
+    
+    <h2>Consultar ejercicios</h2>
+    <button onclick="listar()">Ver todos</button>
+    <input type="number" id="idBuscar" placeholder="ID del ejercicio">
+    <button onclick="buscar()">Buscar por ID</button>
+
+    <h2>Crear / Modificar ejercicio</h2>
+    <input type="number" id="id" placeholder="ID (solo para modificar)">
+    <input type="text" id="nombre" placeholder="Nombre">
+    <input type="text" id="grupo" placeholder="Grupo muscular">
+    <select id="tipo">
+        <option>Fuerza</option>
+        <option>Cardio</option>
+        <option>Movilidad</option>
+    </select>
+    <input type="text" id="material" placeholder="Material">
+    <select id="dificultad">
+        <option>Baja</option>
+        <option>Media</option>
+        <option>Alta</option>
+    </select>
+    <input type="text" id="descripcion" placeholder="Descripción">
+    <button onclick="crear()">Crear (POST)</button>
+    <button onclick="modificar()">Modificar (PUT)</button>
+
+    <h2>Eliminar ejercicio</h2>
+    <input type="number" id="idEliminar" placeholder="ID del ejercicio">
+    <button onclick="eliminar()">Eliminar (DELETE)</button>
+
+    <h2>Respuesta de la API</h2>
+    <pre id="codigo"></pre>
+    <div id="respuesta"></div>
+
+    <script>
+        const API = '/api/ejercicios';
+
+        async function peticion(url, metodo = 'GET', datos = null) {
+            const opciones = { method: metodo };
+
+            if (datos) {
+                opciones.headers = {
+                    'Content-Type': 'application/json'
+                };
+                opciones.body = JSON.stringify(datos);
+            }
+
+            const respuesta = await fetch(url, opciones);
+            const texto = await respuesta.text();
+
+            const resultado = texto ? JSON.parse(texto) : null;
+
+            document.getElementById('codigo').textContent =
+                'Código HTTP: ' + respuesta.status;
+
+            const contenedor = document.getElementById('respuesta');
+            contenedor.innerHTML = '';
+
+            if (resultado && Array.isArray(resultado.data)) {
+                const tabla = document.createElement('table');
+                tabla.border = '1';
+
+                tabla.innerHTML = `
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Grupo muscular</th>
+                        <th>Tipo</th>
+                        <th>Material</th>
+                        <th>Dificultad</th>
+                        <th>Descripción</th>
+                    </tr>
+                `;
+
+                resultado.data.forEach(ejercicio => {
+                    const fila = tabla.insertRow();
+
+                    Object.values(ejercicio).forEach(valor => {
+                        fila.insertCell().textContent = valor;
+                    });
+                });
+
+                contenedor.appendChild(tabla);
+
+                const mensaje = document.createElement('p');
+                mensaje.textContent = resultado.message;
+                contenedor.prepend(mensaje);
+
+            } else if (resultado && resultado.data) {
+                const lista = document.createElement('ul');
+
+                Object.entries(resultado.data).forEach(([campo, valor]) => {
+                    const elemento = document.createElement('li');
+                    elemento.textContent = campo + ': ' + valor;
+                    lista.appendChild(elemento);
+                });
+
+                contenedor.appendChild(lista);
+
+            } else {
+                contenedor.textContent =
+                    resultado?.message || 'Operación realizada correctamente.';
+            }
+
+            return resultado;
+        }
+        function obtenerDatos() {
+            return {
+                nombre: document.getElementById('nombre').value,
+                grupo_muscular: document.getElementById('grupo').value,
+                tipo: document.getElementById('tipo').value,
+                material: document.getElementById('material').value,
+                dificultad: document.getElementById('dificultad').value,
+                descripcion: document.getElementById('descripcion').value
+            };
+        }
+
+        function listar() {
+            peticion(API);
+        }
+
+        function buscar() {
+            const id = document.getElementById('idBuscar').value;
+            peticion(API + '/' + id);
+        }
+
+        function crear() {
+            peticion(API, 'POST', obtenerDatos());
+        }
+
+        function modificar() {
+            const id = document.getElementById('id').value;
+            peticion(API + '/' + id, 'PUT', obtenerDatos());
+        }
+
+        function eliminar() {
+            const id = document.getElementById('idEliminar').value;
+            peticion(API + '/' + id, 'DELETE');
+        }
+    </script>
+</body>
+</html>

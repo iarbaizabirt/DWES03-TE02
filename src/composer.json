@@ -1,0 +1,13 @@
+{
+    "name": "fitmanager/api",
+    "description": "API REST para gestionar un catálogo de ejercicios",
+    "type": "project",
+    "require": {
+        "php": ">=8.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    }
+}

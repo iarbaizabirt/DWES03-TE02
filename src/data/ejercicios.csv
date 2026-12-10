@@ -1,0 +1,8 @@
+id,nombre,grupo_muscular,tipo,material,dificultad,descripcion
+1,"Press de banca",Pectoral,Fuerza,"Banco y barra",Media,"Ejercicio de empuje para trabajar el pecho"
+2,Sentadilla,Piernas,Fuerza,Barra,Media,"Ejercicio para fortalecer las piernas"
+3,Dominadas,Espalda,Fuerza,Barra,Alta,"Ejercicio para trabajar la espalda"
+4,"Curl de biceps",Biceps,Fuerza,Mancuernas,Baja,"Ejercicio para trabajar los biceps"
+5,Plancha,Abdomen,Fuerza,Esterilla,Baja,"Ejercicio para fortalecer el abdomen"
+6,Correr,"Cuerpo completo",Cardio,Ninguno,Baja,"Actividad cardiovascular"
+7,prueba,triceps,Fuerza,mancuernas,Media,"Ejercicio de tiro para trabajar el triceps"
