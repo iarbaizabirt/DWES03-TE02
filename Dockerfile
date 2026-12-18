@@ -14,4 +14,4 @@ RUN mkdir -p /var/www/html/src/data \
 
 WORKDIR /var/www/html
 
-CMD php -S 0.0.0.0:${PORT:-10000} -t public
+CMD php -S 0.0.0.0:${PORT:-10000} -t public/index.php
