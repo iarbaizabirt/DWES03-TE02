@@ -6,6 +6,7 @@ namespace App\Controllers;
 
 use App\Core\ApiResponse;
 use App\Core\DataHandler;
+use App\Models\Ejercicio;
 
 class EjercicioController {
     private DataHandler $dataHandler;
@@ -16,7 +17,11 @@ class EjercicioController {
 
     public function index(): void {
         $ejercicios = $this->dataHandler->getAll();
-        ApiResponse::send(200, 'success', 'Ejercicios obtenidos correctamente', $ejercicios);
+        $data = array_map(
+            fn(Ejercicio $ejercicio) => $ejercicio->toArray(),
+            $ejercicios
+        );
+        ApiResponse::send(200, 'success', 'Ejercicios obtenidos correctamente', $data);
     }
 
     public function show(string $id): void {
@@ -26,7 +31,7 @@ class EjercicioController {
             ApiResponse::send(404, 'error', 'Ejercicio no encontrado');
         }
 
-        ApiResponse::send( 200, 'success', 'Ejercicio obtenido correctamente', $ejercicio);
+        ApiResponse::send( 200, 'success', 'Ejercicio obtenido correctamente', $ejercicio->toArray());
     }
 
     public function store(): void {
@@ -37,7 +42,7 @@ class EjercicioController {
         }
 
         $ejercicio = $this->dataHandler->create($data);
-        ApiResponse::send( 201, 'success', 'Ejercicio creado correctamente', $ejercicio);
+        ApiResponse::send( 201, 'success', 'Ejercicio creado correctamente', $ejercicio->toArray());
     }
 
     public function update(string $id): void {
@@ -53,7 +58,7 @@ class EjercicioController {
             ApiResponse::send(404, 'error', 'Ejercicio no encontrado');
         }
 
-        ApiResponse::send(200, 'success', 'Ejercicio actualizado correctamente', $ejercicio);
+        ApiResponse::send(200, 'success', 'Ejercicio actualizado correctamente', $ejercicio->toArray());
     }
 
     public function destroy(string $id): void {

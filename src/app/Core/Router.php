@@ -20,23 +20,34 @@ class Router {
         ];
     }
 
-    public function dispatch(string $method, string $uri): void {
+    public function match(string $method, string $uri): ?array {
         $path = parse_url($uri, PHP_URL_PATH);
 
         foreach($this->routes as $route) {
-            if($route['method'] === strtoupper($method) &&
-                preg_match($route['pattern'], $path, $matches)) {
-                
+            if($route['method'] === strtoupper($method) && preg_match($route['pattern'], $path, $matches)) {
                 $params = array_filter(
                     $matches,
                     'is_string',
                     ARRAY_FILTER_USE_KEY
                 );
-                call_user_func_array($route['callback'], $params);
-                return;
+                return [
+                    'callback' => $route['callback'],
+                    'params' => $params
+                ];
             }
         }
+        return null;
+    }
 
+    public function dispatch(string $method, string $uri): void {
+        $route = $this->match($method, $uri);
+        if ($route !== null) {
+            call_user_func_array(
+                $route['callback'],
+                $route['params']
+            );
+            return;
+        }
         ApiResponse::send(404, 'error', 'Ruta no encontrada', null);
     }
 }

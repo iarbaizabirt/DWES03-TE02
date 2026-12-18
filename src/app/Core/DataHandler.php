@@ -4,6 +4,8 @@ declare(strict_types = 1);
 
 namespace App\Core;
 
+use App\Models\Ejercicio;
+
 class DataHandler {
     private string $file;
 
@@ -23,45 +25,68 @@ class DataHandler {
         $ejercicios = [];
         while(($row = fgetcsv($handle)) != false) {
             if(count($row) === count($header)) {
-                $ejercicios[] = array_combine($header, $row);
+                $data = array_combine($header, $row);
+                $ejercicios[] = new Ejercicio(
+                    (int) $data['id'],
+                    $data['nombre'],
+                    $data['grupo_muscular'],
+                    $data['tipo'],
+                    $data['material'],
+                    $data['dificultad'],
+                    $data['descripcion']
+                );
             }
         }
         fclose($handle);
         return $ejercicios;
     }
 
-    public function getById(int $id): ?array {
-        foreach($this->getAll() as $ejercicios) {
-            if((int) $ejercicios['id'] === $id) {
-                return $ejercicios;
+    public function getById(int $id): ?Ejercicio {
+        foreach($this->getAll() as $ejer) {
+            if($ejer->id === $id) {
+                return $ejer;
             }
         }
         return null;
     }
 
-    public function create(array $data): array {
+    public function create(array $data): Ejercicio {
         $ejercicios = $this->getAll();
-        $ids = array_map(fn($ejercicios) => (int) $ejercicios['id'], $ejercicios);
-        $data['id'] = empty($ids) ? 1 : max($ids) + 1;
-        $ejercicios[] = $data;
+        $ids = array_map(fn($ejer) => $ejer->id, $ejercicios);
+        $id = empty($ids) ? 1 : max($ids) + 1;
+        $ejer = new Ejercicio(
+            $id,
+            $data['nombre'],
+            $data['grupo_muscular'],
+            $data['tipo'],
+            $data['material'],
+            $data['dificultad'],
+            $data['descripcion']
+        );
+        $ejercicios[] = $ejer;
         $this->saveAll($ejercicios);
-        return $data;
+        return $ejer;
     }
 
-    public function update(int $id, array $data): ?array {
+    public function update(int $id, array $data): ?Ejercicio {
         $ejercicios = $this->getAll();
         $actualizado = null;
 
-        foreach($ejercicios as &$ejer) {
-            if((int) $ejer['id'] === $id) {
-                $data['id'] = $id;
-                $ejer = $data;
-                $actualizado = $ejer;
+        foreach($ejercicios as $key => $ejer) {
+            if($ejer->id === $id) {
+                $actualizado = new Ejercicio(
+                    $id,
+                    $data['nombre'],
+                    $data['grupo_muscular'],
+                    $data['tipo'],
+                    $data['material'],
+                    $data['dificultad'],
+                    $data['descripcion']
+                );
+                $ejercicios[$key] = $actualizado;
                 break;
             }
         }
-
-        unset($ejer);
         if($actualizado === null) {
             return null;
         }
@@ -71,8 +96,8 @@ class DataHandler {
 
     public function delete(int $id): bool {
         $ejercicios = $this->getAll();
-        $filtrados = array_filter($ejercicios, fn($ejercicios) => (int) $ejercicios['id'] !== $id);
-
+        $filtrados = array_filter($ejercicios, fn($ejercicio) => $ejercicio->id !== $id);
+        
         if(count($filtrados) === count($ejercicios)) {
             return false;
         }
@@ -87,9 +112,25 @@ class DataHandler {
             throw new \RuntimeException('No se pudo abrir el archivo CSV');
         }
 
-        fputcsv($handle, ['id', 'nombre', 'grupo_muscular', 'tipo', 'material', 'dificultad', 'descripcion']);
+        fputcsv($handle, [
+            'id', 
+            'nombre', 
+            'grupo_muscular', 
+            'tipo', 
+            'material', 
+            'dificultad', 
+            'descripcion'
+        ]);
         foreach($ejercicios as $ejer) {
-            fputcsv($handle, [$ejer['id'], $ejer['nombre'], $ejer['grupo_muscular'], $ejer['tipo'], $ejer['material'], $ejer['dificultad'], $ejer['descripcion']]);
+            fputcsv($handle, [
+                $ejer->id,
+                $ejer->nombre,
+                $ejer->grupo_muscular,
+                $ejer->tipo,
+                $ejer->material,
+                $ejer->dificultad,
+                $ejer->descripcion
+            ]);
         }
 
         fclose($handle);
