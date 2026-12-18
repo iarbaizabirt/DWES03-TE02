@@ -15,7 +15,7 @@ class Router {
         );
         $this->routes[] = [
             'method' => strtoupper($method),
-            'pattern' => '#^' . $pattern . '?#',
+            'pattern' => '#^' . $pattern . '$#',
             'callback' => $callback
         ];
     }

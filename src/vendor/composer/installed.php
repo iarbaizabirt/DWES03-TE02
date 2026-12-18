@@ -3,7 +3,7 @@
         'name' => 'fitmanager/api',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '4384ed2961a1ae54f52a78780095b130e01eecb9',
+        'reference' => '4ab558a1a052ebdcc98c9330030aababd8d0c6aa',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -13,7 +13,7 @@
         'fitmanager/api' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '4384ed2961a1ae54f52a78780095b130e01eecb9',
+            'reference' => '4ab558a1a052ebdcc98c9330030aababd8d0c6aa',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
